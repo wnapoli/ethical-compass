@@ -1,11 +1,11 @@
 const LIKERT = [
-  { value: 3, label: 'Strongly Agree' },
+  { value: 3, label: 'Strongly agree' },
   { value: 2, label: 'Agree' },
-  { value: 1, label: 'Slightly Agree' },
+  { value: 1, label: 'Slightly agree' },
   { value: 0, label: 'Neutral' },
-  { value: -1, label: 'Slightly Disagree' },
+  { value: -1, label: 'Slightly disagree' },
   { value: -2, label: 'Disagree' },
-  { value: -3, label: 'Strongly Disagree' }
+  { value: -3, label: 'Strongly disagree' }
 ]
 
 export default function QuizScreen({ questions, state, dispatch }) {
@@ -14,19 +14,22 @@ export default function QuizScreen({ questions, state, dispatch }) {
   const total = questions.length
   const answered = responses[q.id] !== undefined
   const isLast = idx === total - 1
+  const pad = n => String(n).padStart(2, '0')
 
   return (
     <div className="screen quiz">
       <div className="progress">
-        <div className="progress-track">
-          <div className="progress-fill" style={{ width: `${(idx / total) * 100}%` }} />
-        </div>
+        <span className="progress-label">Statement {pad(idx + 1)}</span>
         <span className="progress-label">
-          {idx + 1} / {total}
+          {pad(idx + 1)} <span className="of">/</span> {pad(total)}
         </span>
+      </div>
+      <div className="progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={idx + 1}>
+        <div className="progress-fill" style={{ width: `${(idx / total) * 100}%` }} />
       </div>
 
       <div className="question-card">
+        <p className="statement-eyebrow">To what extent do you agree?</p>
         <p className="question-text">{q.text}</p>
 
         <div className="likert" role="radiogroup" aria-label="Level of agreement">
@@ -38,6 +41,7 @@ export default function QuizScreen({ questions, state, dispatch }) {
               className={'likert-opt' + (responses[q.id] === opt.value ? ' selected' : '')}
               onClick={() => dispatch({ type: 'ANSWER', id: q.id, value: opt.value })}
             >
+              <span className="tick" aria-hidden="true" />
               {opt.label}
             </button>
           ))}
